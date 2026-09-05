@@ -18,8 +18,8 @@ public class PenchantModules {
     public static final ResourceLocation GUARANTEED_DROPS = Penchant.id("guaranteed_drops");
     public static final ResourceLocation REDUCED_CURSES = Penchant.id("reduced_curses");
 
-    private static void registerPack(ResourceLocation id) {
-        registerPack(id, ResourcePackActivationType.DEFAULT_ENABLED);
+    private static void registerPack(ResourceLocation id, boolean defaultEnabled) {
+        registerPack(id, defaultEnabled ? ResourcePackActivationType.DEFAULT_ENABLED : ResourcePackActivationType.NORMAL);
     }
 
     private static void registerPack(ResourceLocation id, ResourcePackActivationType activationType) {
@@ -32,12 +32,14 @@ public class PenchantModules {
     }
 
     public static void init() {
-        registerPack(DURABILITY_REWORK);
-        registerPack(BOOKSHELF_PLACEMENT);
-        registerPack(TABLE_REWORK);
-        registerPack(NO_ANVIL_BOOKS);
-        registerPack(LOOT_REWORK);
-        registerPack(GUARANTEED_DROPS);
-        registerPack(REDUCED_CURSES, ResourcePackActivationType.NORMAL);
+        var moduleDefaults = Penchant.CONFIG.moduleDefaults;
+
+        registerPack(DURABILITY_REWORK, moduleDefaults.durabilityRework);
+        registerPack(BOOKSHELF_PLACEMENT, moduleDefaults.bookshelfPlacement);
+        registerPack(TABLE_REWORK, moduleDefaults.tableRework);
+        registerPack(NO_ANVIL_BOOKS, moduleDefaults.noAnvilBooks);
+        registerPack(LOOT_REWORK, moduleDefaults.lootRework);
+        registerPack(GUARANTEED_DROPS, moduleDefaults.guaranteedDrops);
+        registerPack(REDUCED_CURSES, moduleDefaults.reducedCurses);
     }
 }
