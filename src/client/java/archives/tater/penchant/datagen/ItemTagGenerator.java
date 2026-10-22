@@ -4,6 +4,7 @@ import archives.tater.penchant.registry.PenchantItemTags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,11 @@ public class ItemTagGenerator extends FabricTagProvider.ItemTagProvider {
     @Override
     protected void addTags(HolderLookup.Provider registries) {
         getOrCreateTagBuilder(PenchantItemTags.PROPORTIONAL_ENCHANTMENT_PROGRESS)
-                .forceAddTag(ItemTags.ARMOR_ENCHANTABLE);
+                .forceAddTag(ItemTags.ARMOR_ENCHANTABLE)
+                .forceAddTag(ConventionalItemTags.SHIELD_TOOLS);
+
+        getOrCreateTagBuilder(PenchantItemTags.LEVEL_UP_BY_KILLING)
+                .forceAddTag(ItemTags.ARMOR_ENCHANTABLE)
+                .forceAddTag(ConventionalItemTags.SHIELD_TOOLS);
     }
 }
