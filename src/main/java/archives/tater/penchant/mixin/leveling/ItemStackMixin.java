@@ -24,6 +24,6 @@ public abstract class ItemStackMixin {
             order = 500 // before enderscape
     )
 	private void updateProgress(int damage, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak, CallbackInfo ci) {
-        EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, player);
+        EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, damage, player);
 	}
 }
