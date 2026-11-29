@@ -28,6 +28,8 @@ import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -41,7 +43,7 @@ import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
 import static net.minecraft.util.Mth.lerp;
 
-public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu> {
+public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu> implements ContainerListener {
     private static final Identifier TEXTURE = Penchant.id("textures/gui/container/enchanting_table.png");
     private static final Identifier BOOK_TEXTURE = Identifier.withDefaultNamespace("textures/entity/enchantment/enchanting_table_book.png");
     private static final Identifier SCROLLLER_TEXTURE = Penchant.id("container/enchanting_table/scroller");
@@ -82,7 +84,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
         super(menu, playerInventory, title, 206, 172);
         inventoryLabelX = 23;
         inventoryLabelY = imageHeight - 94;
-        menu.setSlotChangeListener(this::rebuildWidgets);
+        menu.addSlotListener(this);
         lastExperienceLevel = minecraft.player.experienceLevel;
     }
 
@@ -229,5 +231,16 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
         var f = clamp((flipT - flip) * 0.4F, -0.2F, 0.2F);
         flipA = flipA + (f - flipA) * 0.9F;
         flip = flip + flipA;
+    }
+
+    @Override
+    public void slotChanged(AbstractContainerMenu container, int slotIndex, ItemStack itemStack) {
+        if (slotIndex == 0 || slotIndex == 1)
+            rebuildWidgets();
+    }
+
+    @Override
+    public void dataChanged(AbstractContainerMenu container, int id, int value) {
+
     }
 }
