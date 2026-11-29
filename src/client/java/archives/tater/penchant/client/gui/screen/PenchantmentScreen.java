@@ -61,7 +61,6 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private static final Component ENCHANTING_SLOT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.enchant");
     private static final Component INGREDIENT_SLOT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient");
     private static final Component INGREDIENT_SLOT_DISENCHANT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient.disenchant");
-    private static final int TOOLTIP_WIDTH = 115;
 
     private @Nullable ScrollableLayout scrollableLayout;
 
