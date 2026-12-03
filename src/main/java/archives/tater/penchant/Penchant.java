@@ -1,5 +1,6 @@
 package archives.tater.penchant;
 
+import archives.tater.penchant.component.EnchantmentProgress;
 import archives.tater.penchant.loot.LootModification;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.network.EnchantPayload;
@@ -7,14 +8,15 @@ import archives.tater.penchant.network.UnlockedEnchantmentsPayload;
 import archives.tater.penchant.registry.*;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.resources.ResourceLocation;
 
 import org.slf4j.Logger;
@@ -36,28 +38,14 @@ public class Penchant implements ModInitializer {
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public static final ResourceLocation DURABILITY_REWORK = Penchant.id("durability_rework");
-    public static final ResourceLocation BOOKSHELF_PLACEMENT = Penchant.id("bookshelf_placement");
-    public static final ResourceLocation TABLE_REWORK = Penchant.id("table_rework");
-    public static final ResourceLocation NO_ANVIL_BOOKS = Penchant.id("no_anvil_books");
-    public static final ResourceLocation LOOT_REWORK = Penchant.id("loot_rework");
-    public static final ResourceLocation GUARANTEED_DROPS = Penchant.id("guaranteed_drops");
-    public static final ResourceLocation REDUCED_CURSES = Penchant.id("reduced_curses");
+    public static final PenchantServerConfig CONFIG = PenchantServerConfig.createToml(
+            FabricLoader.getInstance().getConfigDir(),
+            MOD_ID,
+            "server",
+            PenchantServerConfig.class
+    );
 
-    private void registerPack(ResourceLocation id) {
-        registerPack(id, ResourcePackActivationType.DEFAULT_ENABLED);
-    }
-
-    private void registerPack(ResourceLocation id, ResourcePackActivationType activationType) {
-        ResourceManagerHelper.registerBuiltinResourcePack(
-                id,
-                FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow(),
-                Component.translatable(id.toLanguageKey("dataPack", "name")),
-                activationType
-        );
-    }
-
-	@Override
+    @Override
 	public void onInitialize() {
         PenchantRegistries.init();
         PenchantFlag.init();
@@ -65,7 +53,19 @@ public class Penchant implements ModInitializer {
         PenchantEnchantments.init();
         PenchantMenus.init();
         PenchantAdvancements.init();
-        LootModification.register();
+        PenchantModules.init();
+        LootModification.init();
+
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!(entity instanceof Enemy) && !entity.getType().is(PenchantEntityTags.KILL_LEVELS_UP_EQUIPMENT)) return;
+            if (!(damageSource.getEntity() instanceof LivingEntity livingEntity)) return;
+
+            for (var slot : EquipmentSlot.values()) {
+                var stack = livingEntity.getItemBySlot(slot);
+                if (!stack.is(PenchantItemTags.LEVEL_UP_BY_KILLING) || livingEntity.getEquipmentSlotForItem(stack) != slot) continue;
+                EnchantmentProgress.addToProgress(stack, 1, livingEntity);
+            }
+        });
 
         ServerLifecycleEvents.SERVER_STARTED.register(server ->
             PenchantmentDefinition.buildCache(server.registryAccess())
@@ -81,13 +81,5 @@ public class Penchant implements ModInitializer {
             }
             menu.handleEnchant(payload.enchantment());
         });
-
-        registerPack(DURABILITY_REWORK);
-        registerPack(BOOKSHELF_PLACEMENT);
-        registerPack(TABLE_REWORK);
-        registerPack(NO_ANVIL_BOOKS);
-        registerPack(LOOT_REWORK);
-        registerPack(GUARANTEED_DROPS);
-        registerPack(REDUCED_CURSES, ResourcePackActivationType.NORMAL);
-	}
+    }
 }

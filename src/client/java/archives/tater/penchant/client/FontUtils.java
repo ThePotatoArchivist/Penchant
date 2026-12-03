@@ -8,6 +8,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 
+import static java.lang.Math.max;
+import static java.lang.Math.min;
+
 public class FontUtils {
 
     private FontUtils() {}
@@ -29,8 +32,8 @@ public class FontUtils {
     }
 
     public static MutableComponent getBar(int width, int progress) {
-        return Component.literal(BAR_SEGMENT.repeat(progress))
-                .append(Component.literal(BAR_SEGMENT.repeat(width - progress))
+        return Component.literal(BAR_SEGMENT.repeat(min(progress, width)))
+                .append(Component.literal(BAR_SEGMENT.repeat(max(0, width - progress)))
                         .withStyle(ChatFormatting.DARK_GRAY))
                 .withStyle(ChatFormatting.LIGHT_PURPLE)
                 .withStyle(style -> style.withFont(FONT));

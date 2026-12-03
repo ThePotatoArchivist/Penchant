@@ -44,7 +44,11 @@ public class PenchantClient implements ClientModInitializer {
             PENCHANT_CATEGORY
     );
 
-    public static final PenchantClientConfig CONFIG = PenchantClientConfig.createToml(FabricLoader.getInstance().getConfigDir(), Penchant.MOD_ID, "client", PenchantClientConfig.class);
+    public static final PenchantClientConfig CONFIG = PenchantClientConfig.createToml(
+            FabricLoader.getInstance().getConfigDir(),
+            Penchant.MOD_ID,
+            "client"
+    );
 
     // Used by mixins
     @ApiStatus.Internal
