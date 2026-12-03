@@ -34,10 +34,10 @@ body:
   - type: dropdown
     id: isolated
     attributes:
-      label: Does the bug happen without other mods installed?
+      label: Have you isolated the bug?
       options:
-        - 'Yes'
         - 'No'
+        - 'Yes'
     validations:
       required: true
   - type: input
