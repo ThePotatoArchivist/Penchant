@@ -57,10 +57,10 @@ public class Penchant implements ModInitializer {
         LootModification.init();
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (!(entity instanceof Enemy) && !entity.is(PenchantEntityTags.KILL_LEVELS_UP_EQUIPMENT)) return;
+            if (!(entity instanceof Enemy) && !entity.getType().is(PenchantEntityTags.KILL_LEVELS_UP_EQUIPMENT)) return;
             if (!(damageSource.getEntity() instanceof LivingEntity livingEntity)) return;
 
-            for (var slot : EquipmentSlot.VALUES) {
+            for (var slot : EquipmentSlot.values()) {
                 var stack = livingEntity.getItemBySlot(slot);
                 if (!stack.is(PenchantItemTags.LEVEL_UP_BY_KILLING) || livingEntity.getEquipmentSlotForItem(stack) != slot) continue;
                 EnchantmentProgress.addToProgress(stack, 1, livingEntity);
