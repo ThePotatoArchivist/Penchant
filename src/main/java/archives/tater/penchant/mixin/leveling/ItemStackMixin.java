@@ -4,6 +4,7 @@ import archives.tater.penchant.component.EnchantmentProgress;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -20,11 +21,14 @@ import java.util.function.Consumer;
 public abstract class ItemStackMixin {
     @Inject(
             at = @At("HEAD"),
-            method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
+            method = {
+                    "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
+                    "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"
+            },
             remap = false,
             order = 500 // before enderscape
     )
-	private void updateProgress(int damage, ServerLevel level, @Nullable LivingEntity player, Consumer<Item> onBreak, CallbackInfo ci) {
+	private void updateProgress(int damage, ServerLevel level, @Coerce @Nullable LivingEntity player, Consumer<Item> onBreak, CallbackInfo ci) {
         EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, player);
 	}
 }
