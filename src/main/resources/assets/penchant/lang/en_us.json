@@ -3,6 +3,7 @@
   "penchant.tooltip.progress.max": "MAX",
   "penchant.tooltip.progress.key": "[%s] See progress",
   "penchant.tooltip.random_enchantment": "Random Enchantment",
+  "penchant.level_up": "%s on %s leveled up to %s",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Show Enchantment Progress",
   "container.penchant.enchant.slot.enchant": "Add equipment to modify enchantments",

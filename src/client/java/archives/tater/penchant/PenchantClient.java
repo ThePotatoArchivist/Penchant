@@ -5,6 +5,7 @@ import archives.tater.penchant.client.KeyMappingExt;
 import archives.tater.penchant.client.PenchantClientConfig;
 import archives.tater.penchant.client.gui.screen.PenchantmentScreen;
 import archives.tater.penchant.component.EnchantmentProgress;
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.registry.PenchantMenus;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -104,6 +106,12 @@ public class PenchantClient implements ClientModInitializer {
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             PenchantmentDefinition.buildCache(requireNonNull(client.level).registryAccess());
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(EnchantmentLevelUpPayload.TYPE, (payload, context) -> {
+            if (!CONFIG.showLevelUpNotification) return;
+            context.player().sendOverlayMessage(Component.translatable("penchant.level_up", payload.enchantment().value().description(), payload.stack().getDisplayName(), Component.translatable("enchantment.level." + payload.level())
+            ));
         });
 
         ItemComponentTooltipProviderRegistry.addBefore(DataComponents.STORED_ENCHANTMENTS, PenchantComponents.RANDOM_ENCHANTMENT);
