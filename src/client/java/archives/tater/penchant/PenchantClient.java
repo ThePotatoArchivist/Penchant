@@ -33,8 +33,10 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.LinkedList;
@@ -87,7 +89,7 @@ public class PenchantClient implements ClientModInitializer {
 
     public static Component getProgressKeyHint() {
         return Component.translatable("penchant.tooltip.progress.key", Component.keybind(SHOW_PROGRESS_KEYBIND.getName()))
-                .withStyle(ChatFormatting.DARK_GRAY);
+                .withColor(TextColor.DARK_GRAY);
     }
 
     public static Component getProgressTooltip(EnchantmentProgress progress, Holder<Enchantment> enchantment, int level, DataComponentGetter components) {
@@ -96,7 +98,7 @@ public class PenchantClient implements ClientModInitializer {
                     .append(FontUtils.getBar(getBarWidth(), getBarWidth()))
                     .append(" ")
                     .append(Component.translatable("penchant.tooltip.progress.max"))
-                    .withStyle(ChatFormatting.LIGHT_PURPLE);
+                    .withColor(TextColor.LIGHT_PURPLE);
 
         var maxProgress = EnchantmentProgress.getMaxProgress(enchantment, level, components);
 
@@ -104,10 +106,16 @@ public class PenchantClient implements ClientModInitializer {
                 .append(FontUtils.getBar(getBarWidth(), getBarWidth() * progress.getProgress(enchantment) / maxProgress))
                 .append(" ")
                 .append(Component.translatable("penchant.tooltip.progress",
-                        Component.literal(Integer.toString(progress.getProgress(enchantment))).withStyle(ChatFormatting.LIGHT_PURPLE),
+                        Component.literal(Integer.toString(progress.getProgress(enchantment))).withColor(TextColor.LIGHT_PURPLE),
                         maxProgress
-                ).withStyle(ChatFormatting.DARK_GRAY))
+                ).withColor(TextColor.DARK_GRAY))
                 ;
+    }
+
+    private static Component getNotificationName(ItemStack stack) {
+        if (stack.getRarity() != Rarity.RARE) return stack.getStyledHoverName();
+        var customName = stack.getCustomName();
+        return customName != null ? customName.copy().withStyle(ChatFormatting.ITALIC) : stack.getItemName();
     }
 
     @Override
@@ -123,9 +131,12 @@ public class PenchantClient implements ClientModInitializer {
             if (!CONFIG.showLevelUpNotification) return;
             recentLevelups.add(payload);
             recentLevelupsTimeout = LEVELUP_TIMEOUT;
-            context.player().sendOverlayMessage(ComponentUtils.formatList(recentLevelups, payload1 ->
-                    Component.translatable("penchant.level_up", payload1.enchantment().value().description(), payload1.stack().getDisplayName(), Component.translatable("enchantment.level." + payload1.level()))
-            ));
+            context.player().sendOverlayMessage(ComponentUtils.formatList(recentLevelups, Component.literal(", "), payload1 -> Component.translatable(
+                    "penchant.level_up",
+                    payload1.enchantment().value().description().copy().withColor(TextColor.LIGHT_PURPLE),
+                    Component.translatable("enchantment.level." + payload1.level()),
+                    getNotificationName(payload1.stack())
+            )));
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(_ -> {
