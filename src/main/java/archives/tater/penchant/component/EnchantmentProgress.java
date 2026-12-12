@@ -1,9 +1,12 @@
 package archives.tater.penchant.component;
 
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantEnchantmentTags;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.util.PenchantmentHelper;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
@@ -14,6 +17,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,7 +28,9 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import static java.util.Objects.hash;
 
@@ -161,9 +167,10 @@ public class EnchantmentProgress {
 
     /**
      * Levels up any necessary enchantments
+     * @return All enchantments that leveled up, or empty if none did
      */
-    public static boolean updateEnchantments(EnchantmentProgress.Mutable progress, ItemEnchantments.Mutable enchantments, DataComponentGetter components) {
-        boolean changed = false;
+    public static Set<Holder<Enchantment>> updateEnchantments(EnchantmentProgress.Mutable progress, ItemEnchantments.Mutable enchantments, DataComponentGetter components) {
+        Set<Holder<Enchantment>> changed = new HashSet<>();
 
         for (var enchantment : enchantments.keySet()) {
             if (enchantment.is(PenchantEnchantmentTags.NO_LEVELING)) continue;
@@ -190,7 +197,7 @@ public class EnchantmentProgress {
 
             enchantments.set(enchantment, level);
 
-            changed = true;
+            changed.add(enchantment);
         }
 
         return changed;
@@ -204,7 +211,8 @@ public class EnchantmentProgress {
     public static void updateEnchantmentsForStack(EnchantmentProgress.Mutable progress, ItemEnchantments enchantments, ItemStack stack, @Nullable LivingEntity user) {
         var newEnchantments = new ItemEnchantments.Mutable(enchantments);
 
-        if (!updateEnchantments(progress, newEnchantments, stack)) return;
+        var changed = updateEnchantments(progress, newEnchantments, stack);
+        if (changed.isEmpty()) return;
         stack.set(DataComponents.ENCHANTMENTS, newEnchantments.toImmutable());
 
         if (user == null) return;
@@ -212,5 +220,9 @@ public class EnchantmentProgress {
 
         if (!(user.level() instanceof ServerLevel serverLevel)) return;
         serverLevel.sendParticles(ParticleTypes.ENCHANT, user.getX(), user.getEyeY(), user.getZ(), 16, 0, 0, 0, 1.0);
+
+        if (user instanceof ServerPlayer serverPlayer)
+            for (var enchantment : changed)
+                ServerPlayNetworking.send(serverPlayer, new EnchantmentLevelUpPayload(stack, enchantment, newEnchantments.getLevel(enchantment)));
     }
 }

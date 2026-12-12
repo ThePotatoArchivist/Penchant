@@ -2,10 +2,10 @@ package archives.tater.penchant.client;
 
 import archives.tater.penchant.Penchant;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 
 import static java.lang.Math.max;
@@ -26,8 +26,8 @@ public class FontUtils {
     public static MutableComponent getBar(int width, int progress) {
         return Component.literal(BAR_SEGMENT.repeat(min(progress, width)))
                 .append(Component.literal(BAR_SEGMENT.repeat(max(0, width - progress)))
-                        .withStyle(ChatFormatting.DARK_GRAY))
-                .withStyle(ChatFormatting.LIGHT_PURPLE)
+                        .withColor(TextColor.DARK_GRAY))
+                .withColor(TextColor.LIGHT_PURPLE)
                 .withStyle(style -> style.withFont(FONT));
     }
 

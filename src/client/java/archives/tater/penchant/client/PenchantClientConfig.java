@@ -19,6 +19,9 @@ public class PenchantClientConfig implements WrappedConfig.Section {
     @IntegerRange(min = 4, max = 128)
     public int barWidth = 32;
 
+    @Comment("If notification should be shown when an enchantment levels up")
+    public boolean showLevelUpNotification = true;
+
     public static class Wrapper extends WrappedConfig {
         public PenchantClientConfig client = new PenchantClientConfig();
     }
