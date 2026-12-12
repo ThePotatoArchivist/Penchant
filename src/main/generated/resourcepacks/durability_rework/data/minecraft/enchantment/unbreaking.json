@@ -20,7 +20,7 @@
         }
       }
     ],
-    "penchant:unbreakable": [
+    "penchant:unbreakable_tooltip": [
       {
         "level": {
           "min": 5

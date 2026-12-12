@@ -17,8 +17,10 @@ body:
       label: Game Version & Loader
       description: If your game version & loader combination is not listed, it is considered unsupported.
       options:
-        - 26.1.2 Fabric
+        - 26.4 Fabric
         - 26.3 Fabric
+        - 26.2 Fabric
+        - 26.1.2 Fabric
         - 26.1.2 Neoforge (Launchpad)
     validations:
       required: true
@@ -33,10 +35,10 @@ body:
   - type: dropdown
     id: isolated
     attributes:
-      label: Does the bug happen without other mods installed?
+      label: Have you isolated the bug?
       options:
-        - 'Yes'
         - 'No'
+        - 'Yes'
     validations:
       required: true
   - type: input

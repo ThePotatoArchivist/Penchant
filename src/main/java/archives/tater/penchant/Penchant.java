@@ -4,6 +4,7 @@ import archives.tater.penchant.component.EnchantmentProgress;
 import archives.tater.penchant.loot.LootModification;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.network.EnchantPayload;
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.*;
 
 import net.fabricmc.api.ModInitializer;
@@ -75,6 +76,7 @@ public class Penchant implements ModInitializer {
         );
 
         PayloadTypeRegistry.serverboundPlay().register(EnchantPayload.TYPE, EnchantPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(EnchantmentLevelUpPayload.TYPE, EnchantmentLevelUpPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(EnchantPayload.TYPE, (payload, context) -> {
             if (!(context.player().containerMenu instanceof PenchantmentMenu menu)) {

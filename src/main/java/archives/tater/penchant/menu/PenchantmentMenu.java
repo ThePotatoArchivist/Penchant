@@ -52,10 +52,8 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     private final Player player;
     private final RegistryAccess registries;
     private final Registry<Enchantment> enchantments;
-    private Set<Holder<Enchantment>> availableEnchantments = Set.of();
+    private final Set<Holder<Enchantment>> availableEnchantments;
     private List<Holder<Enchantment>> displayedEnchantments = List.of();
-
-    private Runnable onSlotsChange = () -> {};
 
     public PenchantmentMenu(int containerId, Inventory playerInventory, Set<Holder<Enchantment>> unlockedEnchantments) {
         this(containerId, playerInventory, unlockedEnchantments, ContainerLevelAccess.NULL);
@@ -238,12 +236,14 @@ public class PenchantmentMenu extends AbstractContainerMenu {
 
     @Override
     public void slotsChanged(Container container) {
-        super.slotsChanged(container);
-        if (container != this.enchantSlots) return;
+        if (container != this.enchantSlots) {
+            super.slotsChanged(container);
+            return;
+        }
+
         var stack = getEnchantingStack();
         if (stack.isEmpty()) {
             displayedEnchantments = List.of();
-            onSlotsChange.run();
             return;
         }
         if (isEnchanting()) {
@@ -263,7 +263,8 @@ public class PenchantmentMenu extends AbstractContainerMenu {
         } else {
             displayedEnchantments = List.of();
         }
-        onSlotsChange.run();
+
+        super.slotsChanged(container);
     }
 
     private Comparator<Holder<Enchantment>> getComparator(boolean creative, ItemStack stack) {
@@ -277,10 +278,6 @@ public class PenchantmentMenu extends AbstractContainerMenu {
             return base.thenComparingInt(enchantment -> -PenchantCompat.getCategoryOrUncategorized(enchantment, registries).value().priority());
 
         return base;
-    }
-
-    public void setSlotChangeListener(Runnable onSlotsChange) {
-        this.onSlotsChange = onSlotsChange;
     }
 
     @Override
