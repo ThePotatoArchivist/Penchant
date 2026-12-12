@@ -4,11 +4,19 @@
       "translate": "dataPack.penchant.bookshelf_placement.description"
     },
     "max_format": [
+<<<<<<< HEAD
       101,
       1
     ],
     "min_format": [
       101,
+=======
+      107,
+      1
+    ],
+    "min_format": [
+      107,
+>>>>>>> 26.2
       1
     ]
   }

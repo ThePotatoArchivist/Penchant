@@ -11,7 +11,10 @@
           "type": "minecraft:item",
           "functions": [
             {
+<<<<<<< HEAD
               "add": false,
+=======
+>>>>>>> 26.2
               "enchantments": {
                 "minecraft:silk_touch": 1.0
               },
@@ -24,7 +27,10 @@
           "type": "minecraft:item",
           "functions": [
             {
+<<<<<<< HEAD
               "add": false,
+=======
+>>>>>>> 26.2
               "enchantments": {
                 "minecraft:fortune": 1.0
               },

@@ -5,14 +5,18 @@ import archives.tater.penchant.client.KeyMappingExt;
 import archives.tater.penchant.client.PenchantClientConfig;
 import archives.tater.penchant.client.gui.screen.PenchantmentScreen;
 import archives.tater.penchant.component.EnchantmentProgress;
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.registry.PenchantMenus;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -25,9 +29,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantment;
+
+import java.util.LinkedList;
+import java.util.List;
 
 import static archives.tater.penchant.util.PenchantUtil.containsIgnoreStyle;
 import static java.util.Objects.requireNonNull;
@@ -55,6 +64,11 @@ public class PenchantClient implements ClientModInitializer {
     public static final ScopedValue<ItemStack> TOOLTIP_ITEM = ScopedValue.newInstance();
 
     public static final Identifier TOOLTIP_EVENT_PHASE = Penchant.id("enchantment_tooltip_modifications");
+
+    private static final List<EnchantmentLevelUpPayload> recentLevelups = new LinkedList<>();
+    private static int recentLevelupsTimeout = 0;
+
+    private static final int LEVELUP_TIMEOUT = 60;
 
     public static boolean shouldShowProgress() {
         return CONFIG.alwaysShowTooltipProgress || SHOW_PROGRESS_KEYBIND.isDownAnywhere();
@@ -93,6 +107,12 @@ public class PenchantClient implements ClientModInitializer {
                 ;
     }
 
+    private static Component getNotificationName(ItemStack stack) {
+        if (stack.getRarity() != Rarity.RARE) return stack.getStyledHoverName();
+        var customName = stack.getCustomName();
+        return customName != null ? customName.copy().withStyle(ChatFormatting.ITALIC) : stack.getItemName();
+    }
+
     @Override
 	public void onInitializeClient() {
 		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
@@ -100,6 +120,29 @@ public class PenchantClient implements ClientModInitializer {
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             PenchantmentDefinition.buildCache(requireNonNull(client.level).registryAccess());
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(EnchantmentLevelUpPayload.TYPE, (payload, context) -> {
+            if (!CONFIG.showLevelUpNotification) return;
+            recentLevelups.add(payload);
+            recentLevelupsTimeout = LEVELUP_TIMEOUT;
+            context.player().sendOverlayMessage(ComponentUtils.formatList(recentLevelups, Component.literal(", "), payload1 -> Component.translatable(
+                    "penchant.level_up",
+                    payload1.enchantment().value().description().copy().withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.translatable("enchantment.level." + payload1.level()),
+                    getNotificationName(payload1.stack())
+            )));
+        });
+
+        ClientTickEvents.END_CLIENT_TICK.register(_ -> {
+            if (recentLevelupsTimeout > 0)
+                if (--recentLevelupsTimeout <= 0)
+                    recentLevelups.clear();
+        });
+
+        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((_, _) -> {
+            recentLevelups.clear();
+            recentLevelupsTimeout = 0;
         });
 
         ItemComponentTooltipProviderRegistry.addBefore(DataComponents.STORED_ENCHANTMENTS, PenchantComponents.RANDOM_ENCHANTMENT);

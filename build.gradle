@@ -24,10 +24,6 @@ repositories {
 		url = "https://maven.isxander.dev/releases"
 	}
 	maven {
-		name "sylv's maven"
-		url "https://maven.sylv.gay/releases"
-	}
-	maven {
 		name "Greenhouse Maven (Releases)"
 		url "https://maven.greenhouse.lgbt/releases"
 	}
