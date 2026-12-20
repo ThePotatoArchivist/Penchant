@@ -11,10 +11,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:thorns": 1.0
               },

@@ -11,10 +11,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:respiration": 1.0
               },
@@ -27,10 +24,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:depth_strider": 1.0
               },
@@ -53,10 +47,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:channeling": 1.0
               },
@@ -69,10 +60,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:riptide": 1.0
               },

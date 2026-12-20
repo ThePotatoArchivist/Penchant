@@ -11,10 +11,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:fire_aspect": 1.0
               },
@@ -27,10 +24,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:flame": 1.0
               },

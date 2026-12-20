@@ -11,10 +11,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:density": 1.0
               },
@@ -27,10 +24,7 @@
           "type": "minecraft:item",
           "functions": [
             {
-<<<<<<< HEAD
               "add": false,
-=======
->>>>>>> 26.2
               "enchantments": {
                 "minecraft:breach": 1.0
               },
