@@ -43,8 +43,8 @@ body:
   - type: input
     id: logs
     attributes:
-      label: Link to log
-      description: Please use https://mclo.gs or your preferred paste site.
+      label: Link to game log (not crash log)
+      description: Please use https://mclo.gs or your preferred paste site. Please provide even if the game did not crash.
       placeholder: https://mclo.gs/xxxxxxx
     validations:
       required: true
