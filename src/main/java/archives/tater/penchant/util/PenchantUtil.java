@@ -26,7 +26,7 @@ public class PenchantUtil {
 
     public static List<String> toFlatListRemoveStyle(Component text) {
         var result = new ArrayList<String>();
-        text.visit(contents -> {
+        text.visit((_, contents) -> {
             if (!contents.isEmpty())
                 result.add(contents);
             return Optional.empty();
