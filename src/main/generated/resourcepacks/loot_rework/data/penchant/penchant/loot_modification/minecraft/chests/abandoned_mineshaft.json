@@ -8,26 +8,30 @@
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_enchantments",
-            "enchantments": {
-              "minecraft:silk_touch": 1
+          "functions": [
+            {
+              "enchantments": {
+                "minecraft:silk_touch": 1.0
+              },
+              "function": "minecraft:set_enchantments"
             }
-          },
+          ],
           "name": "minecraft:book"
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_enchantments",
-            "enchantments": {
-              "minecraft:fortune": 1
+          "functions": [
+            {
+              "enchantments": {
+                "minecraft:fortune": 1.0
+              },
+              "function": "minecraft:set_enchantments"
             }
-          },
+          ],
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "targets": [

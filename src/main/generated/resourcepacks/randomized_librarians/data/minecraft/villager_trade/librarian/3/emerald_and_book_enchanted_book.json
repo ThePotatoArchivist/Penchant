@@ -11,11 +11,11 @@
     },
     "id": "minecraft:enchanted_book"
   },
-  "max_uses": 2,
+  "max_uses": 2.0,
   "reputation_discount": 0.2,
   "wants": {
-    "count": 20,
+    "count": 20.0,
     "id": "minecraft:emerald"
   },
-  "xp": 25
+  "xp": 25.0
 }

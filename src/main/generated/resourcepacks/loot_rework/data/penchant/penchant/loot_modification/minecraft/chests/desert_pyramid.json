@@ -8,16 +8,18 @@
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_enchantments",
-            "enchantments": {
-              "minecraft:thorns": 1
+          "functions": [
+            {
+              "enchantments": {
+                "minecraft:thorns": 1.0
+              },
+              "function": "minecraft:set_enchantments"
             }
-          },
+          ],
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "targets": [
