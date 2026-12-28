@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 }
 
@@ -23,14 +23,6 @@ repositories {
 		name = "Xander Maven"
 		url = "https://maven.isxander.dev/releases"
 	}
-	maven {
-		name "Greenhouse Maven (Releases)"
-		url "https://maven.greenhouse.lgbt/releases"
-	}
-	maven {
-		name "Greenhouse Maven (Snapshots)"
-		url "https://maven.greenhouse.lgbt/snapshots"
-	}
 	exclusiveContent {
 		forRepository {
 			maven {
@@ -41,6 +33,14 @@ repositories {
 		filter {
 			includeGroup "maven.modrinth"
 		}
+	}
+	maven {
+		name = 'ParchmentMC'
+		url = 'https://maven.parchmentmc.org'
+	}
+	maven {
+		name = "Gegy"
+		url = uri("https://maven.gegy.dev/releases/")
 	}
 }
 
@@ -66,20 +66,23 @@ fabricApi {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	mappings loom.layered {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
+		mappings("dev.lambdaurora:yalmm-mojbackward:${project.minecraft_version}+build.${project.yalmm_version}")
+	}
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	implementation include("folk.sisby:kaleido-config:${project.kaleido_version}")
+	modImplementation include("folk.sisby:kaleido-config:${project.kaleido_version}")
 
-	compileOnly("cc.cassian.item-descriptions:item-descriptions-fabric:${project.item_descriptions_version}") {
+	modCompileOnly("cc.cassian.item-descriptions:item-descriptions-fabric:${project.item_descriptions_version}") {
 		exclude group: "net.fabricmc.fabric-api"
 	}
 
-	compileOnly "maven.modrinth:enchiridion:${project.enchiridion_version}"
-
-	compileOnly "maven.modrinth:modest-magic:${project.modest_magic_version}"
+	modCompileOnly "maven.modrinth:modest-magic:${project.modest_magic_version}"
 }
 
 processResources {
@@ -92,7 +95,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = 21
 }
 
 java {
@@ -101,8 +104,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
 }
 
 jar {

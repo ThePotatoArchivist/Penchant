@@ -1,5 +1,5 @@
-// 26.1.2	-999999999-01-01T00:00:00	penchant:table_rework/Advancements
-c8fe973ebd3b5c48f8ac6a75430c0a2069d5aaba resourcepacks/table_rework/data/penchant/advancement/babel.json
-bc312e5f534113276b4ccdd510d8325db90a1667 resourcepacks/table_rework/data/penchant/advancement/enchanted_bookshelf.json
-bc8e0dedac14028d7c90ef2520e835a39e1a0199 resourcepacks/table_rework/data/penchant/advancement/extract_enchantment.json
-ce621db4a483ab21102ba38522ae8eb7a2df4362 resourcepacks/table_rework/data/penchant/advancement/full_library.json
+// 1.21.1	2026-12-30T10:12:20.839397414	penchant:table_rework/Advancements
+d4c6aed9fbb6aedde08b7c8a577d0f5002ed5e60 resourcepacks/table_rework/data/penchant/advancement/enchanted_bookshelf.json
+d295f07e227e48c1efe1f09677e273a2f7fc2038 resourcepacks/table_rework/data/penchant/advancement/extract_enchantment.json
+c57c7326c9e73c34bf53b8d2677f1175a308aaf5 resourcepacks/table_rework/data/penchant/advancement/full_library.json
+2687465fd2d20f371ce8797daf6daebf0e9a4c85 resourcepacks/table_rework/data/penchant/advancement/babel.json

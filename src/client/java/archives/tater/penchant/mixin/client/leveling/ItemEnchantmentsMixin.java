@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item.TooltipContext;
@@ -30,7 +30,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -38,13 +38,14 @@ import java.util.function.Consumer;
 public class ItemEnchantmentsMixin {
     @Shadow
     @Final
-    private Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
+    Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
 
     @Inject(
             method = "addToTooltip",
             at = @At("HEAD")
     )
-    private void getProgress(TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter components, CallbackInfo ci, @Share("progress") LocalRef<EnchantmentProgress> progress) {
+    private void getProgress(TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, CallbackInfo ci, @Share("progress") LocalRef<EnchantmentProgress> progress) {
+        DataComponentHolder components = PenchantClient.TOOLTIP_ITEM.orElse(ItemStack.EMPTY);
         if (components.get(DataComponents.STORED_ENCHANTMENTS) == null && !PenchantClient.TOOLTIP_ITEM.orElse(ItemStack.EMPTY).is(PenchantItemTags.MAX_LEVEL_ENCHANTMENTS))
             progress.set(components.getOrDefault(PenchantComponents.ENCHANTMENT_PROGRESS, EnchantmentProgress.EMPTY));
     }
@@ -65,7 +66,7 @@ public class ItemEnchantmentsMixin {
             method = "addToTooltip",
             at = @At("TAIL")
     )
-    private void addHint(TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter components, CallbackInfo ci, @Share("progress") LocalRef<@Nullable EnchantmentProgress> progress) {
+    private void addHint(TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, CallbackInfo ci, @Share("progress") LocalRef<@Nullable EnchantmentProgress> progress) {
         if (progress.get() == null || enchantments.isEmpty() || (!PenchantClient.shouldShowKeyHint() && !flag.shouldDisplayAllInformation())) return;
 
         consumer.accept(PenchantClient.getProgressKeyHint());

@@ -2,7 +2,6 @@ package archives.tater.penchant.registry;
 
 import archives.tater.penchant.Penchant;
 import archives.tater.penchant.component.EnchantmentProgress;
-import archives.tater.penchant.component.RandomEnchantment;
 
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 
@@ -16,7 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import static java.lang.Math.max;
 
@@ -30,7 +29,6 @@ public class PenchantComponents {
         if (codec != null) type.persistent(codec);
         if (streamCodec != null) type.networkSynchronized(streamCodec);
         if (cache) type.cacheEncoding();
-        if (ignoreSwapAnimation) type.ignoreSwapAnimation();
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Penchant.id(path), type.build());
     }
 
@@ -49,20 +47,13 @@ public class PenchantComponents {
             false
     );
 
-    public static final DataComponentType<RandomEnchantment> RANDOM_ENCHANTMENT = register(
-            "random_enchantment",
-            RandomEnchantment.CODEC,
-            RandomEnchantment.STREAM_CODEC,
-            true
-    );
-
     @SuppressWarnings("deprecation")
     public static void init() {
         DefaultItemComponentEvents.MODIFY.register(context -> {
             context.modify(
                     item -> item.components().has(DataComponents.MAX_DAMAGE),
                     (builder, item) -> {
-                        if (!builder.contains(ENCHANTMENT_PROGRESS_COST_FACTOR))
+                        if (!item.components().has(ENCHANTMENT_PROGRESS_COST_FACTOR))
                             builder.set(ENCHANTMENT_PROGRESS_COST_FACTOR, item.builtInRegistryHolder().is(PenchantItemTags.DEFAULT_PROGRESS_COST_FACTOR_ONE)
                                     ? 1
                                     : max(item.components().getOrDefault(DataComponents.MAX_DAMAGE, 0) / 100, 1));

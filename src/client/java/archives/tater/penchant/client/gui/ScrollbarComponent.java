@@ -1,8 +1,6 @@
 package archives.tater.penchant.client.gui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 import static archives.tater.penchant.client.gui.PenchantGuiUtil.containsPoint;
@@ -73,10 +71,9 @@ public class ScrollbarComponent {
         return y + getScrollerYOffset();
     }
 
-    public void render(GuiGraphicsExtractor guiGraphics) {
+    public void render(GuiGraphics guiGraphics) {
         if (!canScroll()) return;
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
                 texture,
                 width,
                 scrollerHeight,
@@ -96,21 +93,21 @@ public class ScrollbarComponent {
         return true;
     }
 
-    public boolean mouseClicked(MouseButtonEvent event) {
-        if (!containsPoint(x, y, width, trackHeight, event.x(), event.y())) return false;
+    public boolean mouseClicked(double mouseX, double mouseY) {
+        if (!containsPoint(x, y, width, trackHeight, mouseX, mouseY)) return false;
 
-        if (containsPoint(x, getScrollerY(), width, scrollerHeight, event.x(), event.y())) {
+        if (containsPoint(x, getScrollerY(), width, scrollerHeight, mouseX, mouseY)) {
             dragging = true;
-            mouseYOffset = event.y() - getScrollerY();
+            mouseYOffset = mouseY - getScrollerY();
         } else
-            setPositionForOffset(event.y() - y);
+            setPositionForOffset(mouseY - y);
 
         return true;
     }
 
-    public boolean mouseDragged(MouseButtonEvent event) {
+    public boolean mouseDragged(double mouseX, double mouseY) {
         if (!dragging) return false;
-        setPositionForOffset(event.y() - y - mouseYOffset);
+        setPositionForOffset(mouseY - y - mouseYOffset);
         return true;
     }
 

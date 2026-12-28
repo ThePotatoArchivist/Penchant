@@ -2,21 +2,22 @@ package archives.tater.penchant.datagen;
 
 import archives.tater.penchant.registry.PenchantEnchantmentTags;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class LootEnchantmentTagGenerator extends FabricTagsProvider<Enchantment> {
+public class LootEnchantmentTagGenerator extends FabricTagProvider<Enchantment> {
 
     public static final List<ResourceKey<Enchantment>> UNIQUE = List.of(
             Enchantments.BREACH, // vault
@@ -31,7 +32,6 @@ public class LootEnchantmentTagGenerator extends FabricTagsProvider<Enchantment>
             Enchantments.FLAME, // nether fortress, ruined portal
             Enchantments.SILK_TOUCH, // mineshaft, dungeon
             Enchantments.FORTUNE, // mineshaft, dungeon
-            Enchantments.LUNGE, // bastion
             Enchantments.RESPIRATION, // ocean ruins, shipwreck, buried treasure
             Enchantments.DEPTH_STRIDER, // ocean ruins, shipwreck, buried treasure
             Enchantments.CHANNELING, // ruins, buried treasure
@@ -72,11 +72,11 @@ public class LootEnchantmentTagGenerator extends FabricTagsProvider<Enchantment>
             Enchantments.DENSITY
     );
 
-    private static ResourceKey<Enchantment> createKey(String namespace, String path) {
-        return ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(namespace, path));
+    private static Identifier createKey(String namespace, String path) {
+        return Identifier.fromNamespaceAndPath(namespace, path);
     }
 
-    public LootEnchantmentTagGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public LootEnchantmentTagGenerator(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, Registries.ENCHANTMENT, registriesFuture);
     }
 
@@ -89,6 +89,7 @@ public class LootEnchantmentTagGenerator extends FabricTagsProvider<Enchantment>
 
         builder(PenchantEnchantmentTags.RARE)
                 .addAll(RARE)
+                .addOptional(Identifier.withDefaultNamespace("lunge"))
                 .addOptional(createKey("veinminer-enchantment", "veinminer"))
                 .addOptional(createKey("veinminer_enchantment", "veinminer"))
                 .addOptional(createKey("enderscape", "stun_burst"));
@@ -135,5 +136,9 @@ public class LootEnchantmentTagGenerator extends FabricTagsProvider<Enchantment>
                 .addTag(PenchantEnchantmentTags.UNCOMMON)
                 .addTag(PenchantEnchantmentTags.RARE)
                 .removeTag(PenchantEnchantmentTags.UNIQUE);
+    }
+
+    private FabricTagProvider<Enchantment>.FabricTagBuilder builder(TagKey<Enchantment> tag) {
+        return getOrCreateTagBuilder(tag);
     }
 }

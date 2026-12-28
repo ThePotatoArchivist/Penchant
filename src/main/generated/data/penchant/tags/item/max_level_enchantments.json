@@ -1,8 +1,14 @@
 {
   "values": [
-    "#minecraft:harnesses",
-    "#c:armors/horse",
-    "#c:armors/nautilus",
+    {
+      "id": "#minecraft:harnesses",
+      "required": false
+    },
+    "#c:horse_armors",
+    {
+      "id": "#c:nautilus_armors",
+      "required": false
+    },
     {
       "id": "enderscape:magnia_attractor",
       "required": false

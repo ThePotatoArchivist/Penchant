@@ -1,8 +1,9 @@
-// 26.1.2	-999999999-01-01T00:00:00	Penchant/Tags for minecraft:item
+// 1.21.1	2026-12-30T10:12:20.837453893	Penchant/Tags for minecraft:item
 de75671f136ad29ecb1fee30fc8326bbb0cce33f data/penchant/tags/item/default_progress_cost_factor_one.json
-eeea42a32e357447c82a93a3a7e17ab028ce91a0 data/penchant/tags/item/enchantment_containers.json
-056929b7ab3fd6b71312bcc7bae8661d4f4a5df0 data/penchant/tags/item/enchantment_fuel.json
-957da10b7dab28c83297e9f3becc84490b41e75d data/penchant/tags/item/level_up_by_killing.json
-d529cb1d0bda05d003a3be456e4ef4e95ffe90d5 data/penchant/tags/item/level_up_by_use.json
-61d7d57fa3b5c3263a9f59c0044872211cd7a8b7 data/penchant/tags/item/max_level_enchantments.json
+af378507c1fed70a416e3dd938fd3a95e9d9fe64 data/c/tags/item/horse_armors.json
 957da10b7dab28c83297e9f3becc84490b41e75d data/penchant/tags/item/proportional_enchantment_progress.json
+056929b7ab3fd6b71312bcc7bae8661d4f4a5df0 data/penchant/tags/item/enchantment_fuel.json
+d529cb1d0bda05d003a3be456e4ef4e95ffe90d5 data/penchant/tags/item/level_up_by_use.json
+957da10b7dab28c83297e9f3becc84490b41e75d data/penchant/tags/item/level_up_by_killing.json
+eeea42a32e357447c82a93a3a7e17ab028ce91a0 data/penchant/tags/item/enchantment_containers.json
+f8d63e64283a7667fcef059bdd3acf09e17ce193 data/penchant/tags/item/max_level_enchantments.json

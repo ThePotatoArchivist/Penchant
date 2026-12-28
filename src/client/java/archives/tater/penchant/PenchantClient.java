@@ -9,24 +9,23 @@ import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.registry.PenchantMenus;
+import archives.tater.penchant.util.ScopedValue;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -44,11 +43,11 @@ import static net.minecraft.util.Util.makeDescriptionId;
 
 
 public class PenchantClient implements ClientModInitializer {
-    private static KeyMappingExt keybind(Identifier id, int key, KeyMapping.Category category) {
-        return (KeyMappingExt) KeyMappingHelper.registerKeyMapping(new KeyMappingExt(makeDescriptionId("key", id), Type.KEYSYM, key, category));
+    private static KeyMappingExt keybind(Identifier id, int key, String category) {
+        return (KeyMappingExt) KeyBindingHelper.registerKeyBinding(new KeyMappingExt(makeDescriptionId("key", id), Type.KEYSYM, key, category));
     }
 
-    private static final KeyMapping.Category PENCHANT_CATEGORY = KeyMapping.Category.register(Penchant.id(Penchant.MOD_ID));
+    private static final String PENCHANT_CATEGORY = makeDescriptionId("key.category", Penchant.id(Penchant.MOD_ID));
     public static final KeyMappingExt SHOW_PROGRESS_KEYBIND = keybind(
             Penchant.id("show_progress"),
             InputConstants.KEY_LCONTROL,
@@ -87,7 +86,7 @@ public class PenchantClient implements ClientModInitializer {
                 .withStyle(ChatFormatting.DARK_GRAY);
     }
 
-    public static Component getProgressTooltip(EnchantmentProgress progress, Holder<Enchantment> enchantment, int level, DataComponentGetter components) {
+    public static Component getProgressTooltip(EnchantmentProgress progress, Holder<Enchantment> enchantment, int level, DataComponentHolder components) {
         if (level >= enchantment.value().getMaxLevel())
             return Component.literal("   ")
                     .append(FontUtils.getBar(getBarWidth(), getBarWidth()))
@@ -108,9 +107,10 @@ public class PenchantClient implements ClientModInitializer {
     }
 
     private static Component getNotificationName(ItemStack stack) {
-        if (stack.getRarity() != Rarity.RARE) return stack.getStyledHoverName();
-        var customName = stack.getCustomName();
-        return customName != null ? customName.copy().withStyle(ChatFormatting.ITALIC) : stack.getItemName();
+        var name = Component.empty().append(stack.getHoverName());
+        if (stack.has(DataComponents.CUSTOM_NAME)) name.withStyle(ChatFormatting.ITALIC);
+        if (stack.getRarity() != Rarity.RARE) name.withStyle(stack.getRarity().color());
+        return name;
     }
 
     @Override
@@ -126,26 +126,24 @@ public class PenchantClient implements ClientModInitializer {
             if (!CONFIG.showLevelUpNotification) return;
             recentLevelups.add(payload);
             recentLevelupsTimeout = LEVELUP_TIMEOUT;
-            context.player().sendOverlayMessage(ComponentUtils.formatList(recentLevelups, Component.literal(", "), payload1 -> Component.translatable(
+            context.player().displayClientMessage(ComponentUtils.formatList(recentLevelups, Component.literal(", "), payload1 -> Component.translatable(
                     "penchant.level_up",
                     payload1.enchantment().value().description().copy().withStyle(ChatFormatting.LIGHT_PURPLE),
                     Component.translatable("enchantment.level." + payload1.level()),
                     getNotificationName(payload1.stack())
-            )));
+            )), true);
         });
 
-        ClientTickEvents.END_CLIENT_TICK.register(_ -> {
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             if (recentLevelupsTimeout > 0)
                 if (--recentLevelupsTimeout <= 0)
                     recentLevelups.clear();
         });
 
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((_, _) -> {
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((minecraft, level) -> {
             recentLevelups.clear();
             recentLevelupsTimeout = 0;
         });
-
-        ItemComponentTooltipProviderRegistry.addBefore(DataComponents.STORED_ENCHANTMENTS, PenchantComponents.RANDOM_ENCHANTMENT);
 
         ItemTooltipCallback.EVENT.addPhaseOrdering(Identifier.fromNamespaceAndPath("enchiridion", "enchantment_tooltip_modifications"), TOOLTIP_EVENT_PHASE);
         ItemTooltipCallback.EVENT.register(TOOLTIP_EVENT_PHASE, (stack, tooltipContext, tooltipFlag, lines) -> {

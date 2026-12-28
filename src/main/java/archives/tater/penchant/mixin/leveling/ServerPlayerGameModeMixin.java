@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -20,11 +21,11 @@ import net.minecraft.world.level.Level;
 public class ServerPlayerGameModeMixin {
     @WrapOperation(
             method = "useItem",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;")
     )
-    private InteractionResult levelUpUse(ItemStack instance, Level level, Player player, InteractionHand hand, Operation<InteractionResult> original) {
+    private InteractionResultHolder<ItemStack> levelUpUse(ItemStack instance, Level level, Player player, InteractionHand hand, Operation<InteractionResultHolder<ItemStack>> original) {
         var result = original.call(instance, level, player, hand);
-        if (!instance.is(PenchantItemTags.LEVEL_UP_BY_USE) || !result.consumesAction()) return result;
+        if (!instance.is(PenchantItemTags.LEVEL_UP_BY_USE) || !result.getResult().consumesAction()) return result;
         EnchantmentProgress.addToProgress(instance, 1, player);
         return result;
     }
