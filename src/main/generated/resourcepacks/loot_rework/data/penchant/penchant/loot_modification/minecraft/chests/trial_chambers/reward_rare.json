@@ -8,26 +8,30 @@
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_enchantments",
-            "enchantments": {
-              "minecraft:density": 1
+          "functions": [
+            {
+              "enchantments": {
+                "minecraft:density": 1.0
+              },
+              "function": "minecraft:set_enchantments"
             }
-          },
+          ],
           "name": "minecraft:book"
         },
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_enchantments",
-            "enchantments": {
-              "minecraft:breach": 1
+          "functions": [
+            {
+              "enchantments": {
+                "minecraft:breach": 1.0
+              },
+              "function": "minecraft:set_enchantments"
             }
-          },
+          ],
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "targets": [
