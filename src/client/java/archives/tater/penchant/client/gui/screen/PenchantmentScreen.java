@@ -2,24 +2,19 @@ package archives.tater.penchant.client.gui.screen;
 
 import archives.tater.penchant.Penchant;
 import archives.tater.penchant.client.FontUtils;
+import archives.tater.penchant.client.gui.ScrollbarComponent;
 import archives.tater.penchant.client.gui.widget.EnchantmentSlotWidget;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.util.PenchantmentHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.components.AbstractScrollArea;
-import net.minecraft.client.gui.components.ScrollableLayout;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
-import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.narration.GroupNarration;
-import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.AtlasIds;
@@ -30,17 +25,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
+import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.lerp;
 
 public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu> implements ContainerListener {
@@ -61,8 +54,17 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private static final Component ENCHANTING_SLOT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.enchant");
     private static final Component INGREDIENT_SLOT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient");
     private static final Component INGREDIENT_SLOT_DISENCHANT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient.disenchant");
+    private static final int TOOLTIP_WIDTH = 115;
 
-    private @Nullable ScrollableLayout scrollableLayout;
+    private final ScrollbarComponent scrollbar = new ScrollbarComponent(
+            SCROLLLER_TEXTURE,
+            6,
+            19,
+            60,
+            EnchantmentSlotWidget.WIDTH + 1,
+            60,
+            this::rebuildWidgets
+    );
 
     private final CyclingSlotBackground secondSlotBackground = new CyclingSlotBackground(1);
 
@@ -93,28 +95,35 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
         bookModel = new BookModel(minecraft.getEntityModels().bakeLayer(ModelLayers.BOOK));
         var displayedEnchantments = menu.getDisplayedEnchantments();
         var stack = menu.getEnchantingStack();
+        scrollbar.update(
+                leftPos + 192,
+                topPos + 14,
+                leftPos + 60,
+                topPos + 14,
+                displayedEnchantments.size() - 4
+        );
 
-        if (!menu.isEnchanting() && !menu.isDisenchanting()) {
-            scrollableLayout = null;
-            return;
-        }
         var creative = requireNonNull(minecraft.player).hasInfiniteMaterials();
+        if (!menu.isEnchanting() && !menu.isDisenchanting()) return;
         var registries = minecraft.level.registryAccess();
         var disenchanting = menu.isDisenchanting();
-        var layout = LinearLayout.vertical();
-        for (var enchantment : displayedEnchantments) {
-            layout.addChild(disenchanting
-                ? new EnchantmentSlotWidget(
-                        0,
-                        0,
+        for (var i = 0; i < 5; i++) {
+            var index = scrollbar.getPosition() + i;
+            if (index >= displayedEnchantments.size()) break;
+            var enchantment = displayedEnchantments.get(index);
+            if (disenchanting)
+                addRenderableWidget(new EnchantmentSlotWidget(
+                        leftPos + 60,
+                        topPos + 14 + i * EnchantmentSlotWidget.HEIGHT,
                         enchantment,
                         getIncompatible(menu.getIngredientStack(), enchantment, registries),
                         !PenchantmentHelper.hasEnchantment(menu.getIngredientStack(), enchantment),
                         creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount()
-                )
-                : new EnchantmentSlotWidget(
-                        0,
-                        0,
+                ));
+            else
+                addRenderableWidget(new EnchantmentSlotWidget(
+                        leftPos + 60,
+                        topPos + 14 + i * EnchantmentSlotWidget.HEIGHT,
                         enchantment,
                         getIncompatible(stack, enchantment, registries),
                         PenchantmentHelper.canEnchant(stack, enchantment),
@@ -123,44 +132,8 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
                         creative || PenchantmentHelper.getBookRequirement(enchantment) <= menu.getBookCount(),
                         creative || PenchantmentHelper.getXpLevelCost(enchantment) <=  menu.getPlayerXp(),
                         creative || menu.isAvailable(enchantment)
-                )
-            );
+                ));
         }
-
-        var prevScrollAMount = scrollableLayout == null ? 0.0 : scrollableLayout.getScrollAmount();
-        scrollableLayout = new ScrollableLayout(
-                minecraft,
-                layout,
-                EnchantmentSlotWidget.HEIGHT * 5,
-                new AbstractScrollArea.ScrollbarSettings(SCROLLLER_TEXTURE, null, null, 6, 19, 2, false),
-                1,
-                ScrollableLayout.ReserveStrategy.RIGHT,
-                GroupNarration.list("narrator.position.list", "narration.group_navigation.usage.enchantment", ScreenAxis.VERTICAL)
-        );
-        scrollableLayout.setPosition(leftPos + 60, topPos + 14);
-        scrollableLayout.arrangeElements();
-        scrollableLayout.visitWidgets(this::addRenderableWidget);
-        scrollableLayout.setTabGroup(BETWEEN_INPUT_OUTPUT_TAB_GROUP);
-        scrollableLayout.allowTabNavigationInside(false);
-        scrollableLayout.setScrollAmount(prevScrollAMount);
-    }
-
-    @Override
-    protected void updateSlotWidgets() {
-        var widgets = new ArrayList<SlotWidget>();
-
-        for (var slot : menu.slots)
-            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltipWithCustomEmpty(minecraft, this::createEmptySlotTooltip)));
-
-        this.setSlotWidgets(widgets);
-    }
-
-    private @Nullable Tooltip createEmptySlotTooltip(Slot slot) {
-        return switch (slot.index) {
-            case 0 -> Tooltip.create(ENCHANTING_SLOT_TOOLTIP);
-            case 1 -> Tooltip.create(menu.canDisenchant() ? INGREDIENT_SLOT_DISENCHANT_TOOLTIP : INGREDIENT_SLOT_TOOLTIP);
-            default -> null;
-        };
     }
 
     private List<Holder<Enchantment>> getIncompatible(ItemStack stack, Holder<Enchantment> enchantment, HolderLookup.Provider registries) {
@@ -182,13 +155,34 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        super.extractBackground(graphics);
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        return scrollbar.mouseClicked(event) || super.mouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
+        return scrollbar.mouseDragged(event) || super.mouseDragged(event, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        scrollbar.mouseReleased();
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return scrollbar.mouseScrolled(mouseX, mouseY, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
 
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
-        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
-        extractBook(graphics, x, y);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        renderBook(graphics, x, y);
 
         var font = Minecraft.getInstance().font;
         var infoText = Component.object(BOOK_ICON_TEXTURE)
@@ -200,10 +194,12 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
                 .append(menu.hasDisenchanter() ? "✔" : "❌");
         graphics.text(font, infoText, leftPos + 32 - font.width(infoText) / 2, topPos + 18, 0xFF606060, false);
 
-        secondSlotBackground.extractRenderState(menu, graphics, leftPos, topPos);
+        secondSlotBackground.extractRenderState(menu, graphics, a, leftPos, topPos);
+
+        scrollbar.render(graphics);
     }
 
-    private void extractBook(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    private void renderBook(GuiGraphicsExtractor guiGraphics, int x, int y) {
         var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var open = lerp(partialTick, oOpen, this.open);
         var flip = lerp(partialTick, oFlip, this.flip);
@@ -212,6 +208,23 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
         var x1 = x0 + 38;
         var y1 = y0 + 31;
         guiGraphics.book(requireNonNull(bookModel), BOOK_TEXTURE, 40.0F, open, flip, x0, y0, x1, y1);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        var gamePartialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        super.extractRenderState(graphics, mouseX, mouseY, gamePartialTick);
+
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= 1)
+            graphics.setTooltipForNextFrame(font, font.split(
+                    hoveredSlot.index == 0
+                            ? ENCHANTING_SLOT_TOOLTIP
+                            : menu.canDisenchant()
+                                    ? INGREDIENT_SLOT_DISENCHANT_TOOLTIP
+                                    : INGREDIENT_SLOT_TOOLTIP,
+                    TOOLTIP_WIDTH), mouseX, mouseY);
+        else
+            extractTooltip(graphics, mouseX, mouseY);
     }
 
     public void tickBook() {
