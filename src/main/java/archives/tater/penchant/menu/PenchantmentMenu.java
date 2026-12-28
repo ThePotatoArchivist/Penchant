@@ -5,7 +5,7 @@ import archives.tater.penchant.PenchantCompat;
 import archives.tater.penchant.registry.*;
 import archives.tater.penchant.util.PenchantmentHelper;
 
-import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;

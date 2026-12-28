@@ -7,6 +7,7 @@ import archives.tater.penchant.util.PenchantmentHelper;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -20,9 +21,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -43,7 +42,7 @@ public class EnchantmentSlotWidget extends AbstractButton {
             Penchant.id("container/enchanting_table/slot_disabled"),
             Penchant.id("container/enchanting_table/slot_highlighted")
     );
-    public static final FontDescription.Resource ALT_FONT = new FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
+    public static final FontDescription.Resource ALT_FONT = new FontDescription.Resource(Minecraft.ALT_FONT);
 
     public static final int DISABLED_COLOR = 0xFF685E4A;
     public static final int INSUFFICIENT_COLOR = 0xffff5555;
@@ -94,15 +93,15 @@ public class EnchantmentSlotWidget extends AbstractButton {
             setTooltip(Tooltip.create(Component.empty()
                     .append(PenchantmentHelper.getName(enchantment))
                     .append("\n")
-                    .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.added").withColor(TextColor.GRAY))));
+                    .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.added").withStyle(ChatFormatting.GRAY))));
         else if (!isUnlocked) {
             var name = enchantment.value().description().getString();
             setTooltip(Tooltip.create(Component.literal(name.substring(0, name.length() * 2 / 3).trim())
-                    .withColor(TextColor.GRAY)
+                    .withStyle(ChatFormatting.GRAY)
                     .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.name_locked"))
                     .append("\n")
                     .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.locked")
-                            .withColor(TextColor.RED))
+                            .withStyle(ChatFormatting.RED))
             ));
         } else {
             var tooltip = remove
@@ -112,7 +111,7 @@ public class EnchantmentSlotWidget extends AbstractButton {
             if (!canUse && !incompatible.isEmpty()) tooltip
                     .append(Component.literal("\n"))
                     .append(Component.translatable("widget.penchant.enchantment_slot.tooltip.incompatible", ComponentUtils.formatList(incompatible, Component.literal(", "), holder -> holder.value().description()))
-                            .withColor(TextColor.RED));
+                            .withStyle(ChatFormatting.RED));
 
             if (showBookCost) tooltip
                     .append("\n")
