@@ -5,13 +5,13 @@ import archives.tater.penchant.registry.PenchantComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
@@ -46,8 +46,8 @@ public record RandomEnchantment(Optional<HolderSet<Enchantment>> options, boolea
     public static void resolve(ItemStack stack, ServerLevel level) {
         var randomEnchantment = stack.remove(PenchantComponents.RANDOM_ENCHANTMENT);
         if (randomEnchantment == null) return;
-        var builder = EnchantRandomlyFunction.randomEnchantment();
-        randomEnchantment.options.ifPresent(builder::withOptions);
+        var builder = EnchantRandomlyFunction.randomEnchantment()
+                .withOptions(randomEnchantment.options);
         if (!randomEnchantment.onlyCompatible) builder.allowingIncompatibleEnchantments();
         var context = new LootContext.Builder(new LootParams.Builder(level).create(LootContextParamSets.EMPTY)).create(Optional.empty());
         builder.build().apply(stack, context);
@@ -55,6 +55,6 @@ public record RandomEnchantment(Optional<HolderSet<Enchantment>> options, boolea
 
     @Override
     public void addToTooltip(Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter components) {
-        consumer.accept(Component.translatable("penchant.tooltip.random_enchantment").withColor(TextColor.GRAY));
+        consumer.accept(Component.translatable("penchant.tooltip.random_enchantment").withStyle(ChatFormatting.GRAY));
     }
 }
