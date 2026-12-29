@@ -1,4 +1,4 @@
-package archives.tater.penchant.mixin.client;
+package archives.tater.penchant.mixin.client.keymapping;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

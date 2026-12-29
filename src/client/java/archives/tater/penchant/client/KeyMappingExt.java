@@ -1,6 +1,6 @@
 package archives.tater.penchant.client;
 
-import archives.tater.penchant.mixin.client.KeyMappingAccessor;
+import archives.tater.penchant.mixin.client.keymapping.KeyMappingAccessor;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Type;
