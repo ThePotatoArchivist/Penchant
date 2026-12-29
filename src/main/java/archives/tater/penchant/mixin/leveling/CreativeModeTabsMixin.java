@@ -15,8 +15,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 public class CreativeModeTabsMixin {
     @WrapOperation(
             method = {
-                    "generateEnchantmentBookTypesAllLevels -> Ljava/util/function/Function;",
-                    "generateEnchantmentBookTypesOnlyMaxLevel -> Ljava/util/function/Function;",
+                    "method_59969",
+                    "method_59972",
             },
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I")
     )
