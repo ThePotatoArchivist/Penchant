@@ -21,6 +21,8 @@ body:
         - 26.2 Fabric
         - 26.1.2 Fabric
         - 26.1.2 Neoforge (Launchpad)
+        - 1.21.1 Fabric
+        - 1.21.1 Neoforge (Connector)
     validations:
       required: true
   - type: input
