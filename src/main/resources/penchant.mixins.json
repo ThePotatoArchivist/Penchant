@@ -1,8 +1,9 @@
 {
   "required": true,
   "package": "archives.tater.penchant.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EnchantmentHelperAccessor",
     "anvil.AnvilMenuMixin",
     "bookshelf.EnchantingTableBlockMixin",
     "compat.modestmagic.AltarBlockEntityMixin",
@@ -29,8 +30,6 @@
     "leveling.ServerPlayerGameModeMixin",
     "loot.EnchantRandomlyFunctionMixin",
     "loot.EnchantWithLevelsFunctionMixin",
-    "randomenchantment.ItemMixin",
-    "randomenchantment.MerchantMenuMixin",
     "table.EnchantingTableBlockMixin",
     "table.EnchantmentMenuMixin"
   ],

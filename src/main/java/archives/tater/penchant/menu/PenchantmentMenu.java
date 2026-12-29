@@ -1,7 +1,6 @@
 package archives.tater.penchant.menu;
 
 import archives.tater.penchant.Penchant;
-import archives.tater.penchant.PenchantCompat;
 import archives.tater.penchant.registry.*;
 import archives.tater.penchant.util.PenchantmentHelper;
 
@@ -33,6 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static archives.tater.penchant.util.PenchantUtil.streamOrdered;
@@ -51,7 +51,7 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final Player player;
     private final RegistryAccess registries;
-    private final Registry<Enchantment> enchantments;
+    private final HolderLookup.RegistryLookup<Enchantment> enchantments;
     private final Set<Holder<Enchantment>> availableEnchantments;
     private List<Holder<Enchantment>> displayedEnchantments = List.of();
 
@@ -101,6 +101,16 @@ public class PenchantmentMenu extends AbstractContainerMenu {
                 PenchantAdvancements.OPEN_TABLE.trigger(serverPlayer, bookCount, unlockedEnchantments);
         });
     }
+
+    private void addStandardInventorySlots(Container container, int left, int top) {
+        for(int y = 0; y < 3; ++y)
+            for (int x = 0; x < 9; ++x)
+                addSlot(new Slot(container, x + (y + 1) * 9, left + x * 18, top + y * 18));
+
+        for  (int x = 0; x < 9; ++x)
+            addSlot(new Slot(container, x, left + x * 18, top + 58));
+    }
+
 
     public boolean isAvailable(Holder<Enchantment> enchantment) {
         return availableEnchantments.contains(enchantment);
@@ -158,7 +168,7 @@ public class PenchantmentMenu extends AbstractContainerMenu {
                 .filter(offset -> EnchantingTableBlock.isValidBookShelf(level, pos, offset))
                 .map(pos::offset)
                 .map(level::getBlockEntity)
-                .flatMap(entity -> entity instanceof ChiseledBookShelfBlockEntity bookshelf ? bookshelf.getItems().stream() : Stream.empty())
+                .flatMap(entity -> entity instanceof ChiseledBookShelfBlockEntity bookshelf ? IntStream.range(0, bookshelf.count()).mapToObj(bookshelf::getItem) : Stream.empty())
                 .flatMap(stack -> PenchantmentHelper.getEnchantments(stack).keySet().stream())
                 .distinct()
                 .filter(enchantment -> !enchantment.is(EnchantmentTags.IN_ENCHANTING_TABLE))
@@ -273,9 +283,6 @@ public class PenchantmentMenu extends AbstractContainerMenu {
                         : enchantment.is(EnchantmentTags.CURSE) ? 1
                         : 0
         );
-
-        if (PenchantCompat.ENCHIRIDION_INSTALLED)
-            return base.thenComparingInt(enchantment -> -PenchantCompat.getCategoryOrUncategorized(enchantment, registries).value().priority());
 
         return base;
     }

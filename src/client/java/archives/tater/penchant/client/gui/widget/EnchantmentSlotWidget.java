@@ -1,7 +1,6 @@
 package archives.tater.penchant.client.gui.widget;
 
 import archives.tater.penchant.Penchant;
-import archives.tater.penchant.PenchantCompat;
 import archives.tater.penchant.network.EnchantPayload;
 import archives.tater.penchant.util.PenchantmentHelper;
 
@@ -9,27 +8,23 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import cc.cassian.item_descriptions.client.DescriptionKey;
 import cc.cassian.item_descriptions.client.ModClient;
 import cc.cassian.item_descriptions.client.helpers.ModStyle;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +37,6 @@ public class EnchantmentSlotWidget extends AbstractButton {
             Penchant.id("container/enchanting_table/slot_disabled"),
             Penchant.id("container/enchanting_table/slot_highlighted")
     );
-    public static final FontDescription.Resource ALT_FONT = new FontDescription.Resource(Minecraft.ALT_FONT);
 
     public static final int DISABLED_COLOR = 0xFF685E4A;
     public static final int INSUFFICIENT_COLOR = 0xffff5555;
@@ -63,7 +57,7 @@ public class EnchantmentSlotWidget extends AbstractButton {
         baseColor = isUnlocked || alreadyAdded ? getBaseColor(enchantment, Minecraft.getInstance().level.registryAccess()) : BASE_TEXT_COLOR;
 
         var text = enchantment.value().description().copy();
-        if (!isUnlocked && !alreadyAdded) text.withStyle(style -> style.withFont(ALT_FONT));
+        if (!isUnlocked && !alreadyAdded) text.withStyle(style -> style.withFont(Minecraft.ALT_FONT));
         this.text = text;
 
         var xpCost = PenchantmentHelper.getXpLevelCost(enchantment);
@@ -146,19 +140,19 @@ public class EnchantmentSlotWidget extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURES.get(active, isHovered()), getX(), getY(), getWidth(), getHeight());
+    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+        graphics.blitSprite(TEXTURES.get(active, isHovered()), getX(), getY(), getWidth(), getHeight());
 
         var font = Minecraft.getInstance().font;
 
-        graphics.text(font, text, getX() + 2, getY() + 2, active && isHovered ? HOVER_TEXT_COLOR : baseColor, false);
+        graphics.drawString(font, text, getX() + 2, getY() + 2, active && isHovered ? HOVER_TEXT_COLOR : baseColor, false);
 
         if (costText != null)
-            graphics.text(font, costText, getX() + width - 2 - font.width(costText), getY() + 2, 0xFF404040, true);
+            graphics.drawString(font, costText, getX() + width - 2 - font.width(costText), getY() + 2, 0xFF404040, true);
     }
 
     @Override
-    public void onPress(InputWithModifiers input) {
+    public void onPress() {
         ClientPlayNetworking.send(new EnchantPayload(enchantment));
     }
 
@@ -168,10 +162,6 @@ public class EnchantmentSlotWidget extends AbstractButton {
     }
 
     private static int getBaseColor(Holder<Enchantment> enchantment, HolderLookup.Provider registries) {
-        if (PenchantCompat.ENCHIRIDION_INSTALLED) {
-            var category = PenchantCompat.getCategoryOrUncategorized(enchantment, registries);
-            return ARGB.opaque(category.value().visuals().textColor().getValue());
-        }
         return enchantment.is(EnchantmentTags.CURSE) ? CURSE_TEXT_COLOR : BASE_TEXT_COLOR;
     }
 }

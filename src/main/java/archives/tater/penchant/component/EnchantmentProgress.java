@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -26,7 +26,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -120,7 +120,7 @@ public class EnchantmentProgress {
 
     public static final EnchantmentProgress EMPTY = new EnchantmentProgress(new Object2IntOpenHashMap<>());
 
-    public static int getMaxProgress(Holder<Enchantment> enchantment, int currentLevel, DataComponentGetter stack) {
+    public static int getMaxProgress(Holder<Enchantment> enchantment, int currentLevel, DataComponentHolder stack) {
         return stack.getOrDefault(PenchantComponents.ENCHANTMENT_PROGRESS_COST_FACTOR, 1) * PenchantmentHelper.getProgressCostFactor(enchantment, currentLevel + 1);
     }
 
@@ -169,7 +169,7 @@ public class EnchantmentProgress {
      * Levels up any necessary enchantments
      * @return All enchantments that leveled up, or empty if none did
      */
-    public static Set<Holder<Enchantment>> updateEnchantments(EnchantmentProgress.Mutable progress, ItemEnchantments.Mutable enchantments, DataComponentGetter components) {
+    public static Set<Holder<Enchantment>> updateEnchantments(EnchantmentProgress.Mutable progress, ItemEnchantments.Mutable enchantments, DataComponentHolder components) {
         Set<Holder<Enchantment>> changed = new HashSet<>();
 
         for (var enchantment : enchantments.keySet()) {

@@ -64,8 +64,8 @@ public record LootModification(
         ).apply(instance, LootPoolPatch::new));
 
         public void apply(LootPool.Builder builder) {
-            builder.add(entries);
-            builder.when(conditions);
+            builder.with(entries);
+            builder.conditionally(conditions);
             builder.apply(functions);
         }
     }

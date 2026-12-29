@@ -37,7 +37,7 @@ public class PenchantCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection selection) {
         dispatcher.register(literal("penchant")
-                .requires(hasPermission(LEVEL_GAMEMASTERS))
+                .requires(source -> source.hasPermission(LEVEL_GAMEMASTERS))
                 .then(literal("add_progress")
                         .then(literal("block")
                                 .then(argument("pos", blockPos())

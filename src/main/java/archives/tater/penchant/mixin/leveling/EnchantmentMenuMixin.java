@@ -19,9 +19,9 @@ public class EnchantmentMenuMixin {
     )
     private List<EnchantmentInstance> levelOne(List<EnchantmentInstance> original) {
         return original.stream().map(instance ->
-            instance.enchantment().is(PenchantEnchantmentTags.NO_LEVELING)
+            instance.enchantment.is(PenchantEnchantmentTags.NO_LEVELING)
                     ? instance
-                    : new EnchantmentInstance(instance.enchantment(), 1)
+                    : new EnchantmentInstance(instance.enchantment, 1)
         ).toList();
     }
 }

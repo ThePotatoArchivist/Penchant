@@ -29,9 +29,6 @@ public class PenchantServerConfig extends WrappedConfig {
         @Comment("Mobs always drop enchanted equipment")
         public boolean guaranteedDrops = false;
 
-        @Comment("Librarians sell a different book each time")
-        public boolean randomizedLibrarians = false;
-
     }
 
 }

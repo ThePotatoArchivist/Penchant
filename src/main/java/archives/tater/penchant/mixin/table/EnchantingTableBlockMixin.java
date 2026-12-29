@@ -3,7 +3,7 @@ package archives.tater.penchant.mixin.table;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.registry.PenchantFlag;
 
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,7 +36,7 @@ public class EnchantingTableBlockMixin {
         var displayName = original.getDisplayName();
         var unlockedEnchantments = PenchantmentMenu.getUnlockedEnchantments(level, pos);
 
-        return new ExtendedMenuProvider<Set<Holder<Enchantment>>>() {
+        return new ExtendedScreenHandlerFactory<Set<Holder<Enchantment>>>() {
             @Override
             public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
                 return new PenchantmentMenu(containerId, inventory, unlockedEnchantments, ContainerLevelAccess.create(level, pos));

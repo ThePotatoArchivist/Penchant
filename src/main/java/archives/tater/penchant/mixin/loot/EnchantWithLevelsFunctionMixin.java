@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,10 +26,10 @@ public class EnchantWithLevelsFunctionMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;enchantItem(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/item/ItemStack;ILnet/minecraft/core/RegistryAccess;Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;"),
             index = 4
     )
-    private static Optional<HolderSet<Enchantment>> replaceLootTag(Optional<HolderSet<Enchantment>> original, @Local(argsOnly = true, name = "itemStack") ItemStack itemStack, @Local(argsOnly = true, name = "context") LootContext context) {
+    private static Optional<HolderSet<Enchantment>> replaceLootTag(Optional<HolderSet<Enchantment>> original, @Local(argsOnly = true) ItemStack itemStack, @Local(argsOnly = true) LootContext context) {
         if (!itemStack.is(Items.BOOK)) return original;
         if (original.flatMap(HolderSet::unwrapKey).orElse(null) != EnchantmentTags.ON_RANDOM_LOOT) return original;
 
-        return Optional.of(context.getLevel().registryAccess().getOrThrow(PenchantEnchantmentTags.ON_RANDOM_LOOT_BOOKS));
+        return Optional.of(context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(PenchantEnchantmentTags.ON_RANDOM_LOOT_BOOKS));
     }
 }

@@ -2,7 +2,10 @@ package archives.tater.penchant.registry;
 
 import archives.tater.penchant.Penchant;
 
+import net.fabricmc.fabric.api.tag.convention.v2.TagUtil;
+
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -19,4 +22,5 @@ public class PenchantItemTags {
     public static final TagKey<Item> LEVEL_UP_BY_USE = create("level_up_by_use");
     public static final TagKey<Item> ENCHANTMENT_CONTAINERS = create("enchantment_containers");
     public static final TagKey<Item> ENCHANTMENT_FUEL = create("enchantment_fuel");
+    public static final TagKey<Item> C_HORSE_ARMORS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(TagUtil.C_TAG_NAMESPACE, "horse_armors"));
 }

@@ -3,6 +3,7 @@ package archives.tater.penchant.util;
 import archives.tater.penchant.PenchantmentDefinition;
 import archives.tater.penchant.api.CanEnchantCallback;
 import archives.tater.penchant.api.EnchantmentCompatibleCallback;
+import archives.tater.penchant.mixin.EnchantmentHelperAccessor;
 import archives.tater.penchant.registry.PenchantFlag;
 import archives.tater.penchant.registry.PenchantItemTags;
 
@@ -12,6 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Unit;
@@ -24,8 +26,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -62,8 +65,12 @@ public class PenchantmentHelper {
         return PenchantmentDefinition.getDefinition(enchantment).experienceCost();
     }
 
+    public static DataComponentType<ItemEnchantments> getComponentType(ItemStack stack) {
+        return EnchantmentHelperAccessor.callGetComponentType(stack);
+    }
+
     public static boolean isEnchantmentContainer(ItemStack stack) {
-        return stack.is(PenchantItemTags.ENCHANTMENT_CONTAINERS) || EnchantmentHelper.getComponentType(stack) == DataComponents.STORED_ENCHANTMENTS;
+        return stack.is(PenchantItemTags.ENCHANTMENT_CONTAINERS) || getComponentType(stack) == DataComponents.STORED_ENCHANTMENTS;
     }
 
     public static boolean canEnchantItem(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -107,7 +114,7 @@ public class PenchantmentHelper {
 
     public static ItemStack updateEnchantments(ItemStack stack, Consumer<ItemEnchantments.Mutable> updater) {
         // not using EnchantmentHelper.updateEnchantments because it doesn't allow enchanting normal books
-        var type = isEnchantmentContainer(stack) ? DataComponents.STORED_ENCHANTMENTS : EnchantmentHelper.getComponentType(stack);
+        var type = isEnchantmentContainer(stack) ? DataComponents.STORED_ENCHANTMENTS : getComponentType(stack);
         var enchantments = stack.getOrDefault(type, ItemEnchantments.EMPTY);
         var mutable = new ItemEnchantments.Mutable(enchantments);
         updater.accept(mutable);
@@ -133,7 +140,7 @@ public class PenchantmentHelper {
 
     public static float getBookCount(BlockGetter level, BlockPos pos) {
         var state = level.getBlockState(pos);
-        if (state.hasProperty(ChiseledBookShelfBlock.SLOT_0_OCCUPIED))
+        if (state.hasProperty(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED))
             return (int) ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.stream().filter(state::getValue).count();
         if (state.hasProperty(LecternBlock.HAS_BOOK))
             return state.getValue(LecternBlock.HAS_BOOK) ? 4 : 3;

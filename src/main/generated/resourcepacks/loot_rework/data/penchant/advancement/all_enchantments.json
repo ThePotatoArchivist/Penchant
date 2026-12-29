@@ -273,22 +273,6 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "minecraft:lunge": {
-      "conditions": {
-        "items": [
-          {
-            "predicates": {
-              "minecraft:stored_enchantments": [
-                {
-                  "enchantments": "minecraft:lunge"
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "minecraft:multishot": {
       "conditions": {
         "items": [
@@ -488,6 +472,7 @@
     },
     "frame": "goal",
     "icon": {
+      "count": 1,
       "id": "minecraft:enchanted_book"
     },
     "title": {
@@ -551,9 +536,6 @@
     ],
     [
       "minecraft:fortune"
-    ],
-    [
-      "minecraft:lunge"
     ],
     [
       "minecraft:respiration"

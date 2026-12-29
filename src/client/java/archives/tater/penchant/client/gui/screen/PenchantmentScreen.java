@@ -7,19 +7,20 @@ import archives.tater.penchant.client.gui.widget.EnchantmentSlotWidget;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.util.PenchantmentHelper;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,22 +29,17 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-import org.jspecify.annotations.Nullable;
-
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
-import static net.minecraft.util.Mth.clamp;
-import static net.minecraft.util.Mth.lerp;
+import static net.minecraft.util.Mth.*;
 
 public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu> implements ContainerListener {
     private static final Identifier TEXTURE = Penchant.id("textures/gui/container/enchanting_table.png");
-    private static final Identifier BOOK_TEXTURE = Identifier.withDefaultNamespace("textures/entity/enchantment/enchanting_table_book.png");
+    private static final Identifier BOOK_TEXTURE = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
     private static final Identifier SCROLLLER_TEXTURE = Penchant.id("container/enchanting_table/scroller");
-    private static final AtlasSprite BOOK_ICON_TEXTURE = new AtlasSprite(AtlasIds.GUI, Penchant.id("container/enchanting_table/book"));
-    private static final AtlasSprite GRINDSTONE_ICON_TEXTURE = new AtlasSprite(AtlasIds.GUI, Penchant.id("container/enchanting_table/grindstone"));
-    public static final Identifier LAPIS_LAZULI_SLOT_TEXTURE = Identifier.withDefaultNamespace("container/slot/lapis_lazuli");
-    public static final Identifier BOOK_SLOT_TEXTURE = Penchant.id("container/slot/book");
+    public static final Identifier LAPIS_LAZULI_SLOT_TEXTURE = Identifier.withDefaultNamespace("item/empty_slot_lapis_lazuli");
+    public static final Identifier BOOK_SLOT_TEXTURE = Penchant.id("item/empty_slot_book");
     private static final List<Identifier> INGREDIENT_SLOT_TEXTURES = List.of(
             LAPIS_LAZULI_SLOT_TEXTURE,
             BOOK_SLOT_TEXTURE
@@ -71,7 +67,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private int lastExperienceLevel;
 
     private final RandomSource random = RandomSource.create();
-    private @Nullable BookModel bookModel;
+    private BookModel bookModel;
 
     public float flip;
     public float oFlip;
@@ -82,17 +78,19 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private ItemStack last = ItemStack.EMPTY;
 
     public PenchantmentScreen(PenchantmentMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 206, 172);
+        super(menu, playerInventory, title);
+        imageWidth = 206;
+        imageHeight = 172;
         inventoryLabelX = 23;
         inventoryLabelY = imageHeight - 94;
         menu.addSlotListener(this);
-        lastExperienceLevel = minecraft.player.experienceLevel;
     }
 
     @Override
     protected void init() {
         super.init();
         bookModel = new BookModel(minecraft.getEntityModels().bakeLayer(ModelLayers.BOOK));
+        lastExperienceLevel = minecraft.player.experienceLevel;
         var displayedEnchantments = menu.getDisplayedEnchantments();
         var stack = menu.getEnchantingStack();
         scrollbar.update(
@@ -145,7 +143,6 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     @Override
     public void containerTick() {
         super.containerTick();
-        minecraft.player.experienceDisplayStartTick = minecraft.player.tickCount;
         secondSlotBackground.tick(menu.canDisenchant() ? INGREDIENT_SLOT_TEXTURES : INGREDIENT_SLOT_TEXTURES_NO_DISENCHANT);
         if (lastExperienceLevel != minecraft.player.experienceLevel) {
             lastExperienceLevel = minecraft.player.experienceLevel;
@@ -155,19 +152,19 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        return scrollbar.mouseClicked(event) || super.mouseClicked(event, isDoubleClick);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return scrollbar.mouseClicked(mouseX, mouseY) || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent event, double mouseX, double mouseY) {
-        return scrollbar.mouseDragged(event) || super.mouseDragged(event, mouseX, mouseY);
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return scrollbar.mouseDragged(mouseX, mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         scrollbar.mouseReleased();
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -176,47 +173,57 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-
+    protected void renderBg(GuiGraphics graphics, float a, int mouseX, int mouseY) {
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
-        renderBook(graphics, x, y);
+        graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
+        renderBook(graphics, x, y, a);
 
         var font = Minecraft.getInstance().font;
-        var infoText = Component.object(BOOK_ICON_TEXTURE)
+        var infoText = Component.empty()
+                .append(FontUtils.BOOK_TEXT)
                 .append(FontUtils.THIN_SPACE_TEXT)
                 .append(Integer.toString(menu.getBookCount()))
                 .append(" ")
-                .append(Component.object(GRINDSTONE_ICON_TEXTURE))
+                .append(FontUtils.GRINDSTONE_TEXT)
                 .append(FontUtils.THIN_SPACE_TEXT)
                 .append(menu.hasDisenchanter() ? "✔" : "❌");
-        graphics.text(font, infoText, leftPos + 32 - font.width(infoText) / 2, topPos + 18, 0xFF606060, false);
+        graphics.drawString(font, infoText, leftPos + 32 - font.width(infoText) / 2, topPos + 18, 0xFF606060, false);
 
-        secondSlotBackground.extractRenderState(menu, graphics, a, leftPos, topPos);
+        secondSlotBackground.render(menu, graphics, a, leftPos, topPos);
 
         scrollbar.render(graphics);
     }
 
-    private void renderBook(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    private void renderBook(GuiGraphics graphics, int x, int y, float partialTick) {
         var open = lerp(partialTick, oOpen, this.open);
         var flip = lerp(partialTick, oFlip, this.flip);
-        var x0 = x + 14;
-        var y0 = y + 25;
-        var x1 = x0 + 38;
-        var y1 = y0 + 31;
-        guiGraphics.book(requireNonNull(bookModel), BOOK_TEXTURE, 40.0F, open, flip, x0, y0, x1, y1);
+        Lighting.setupForEntityInInventory();
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + 33, y + 42, 100);
+        var scale = 40;
+        graphics.pose().scale(-scale, scale, scale);
+        graphics.pose().mulPose(Axis.XP.rotationDegrees(25));
+        graphics.pose().translate((1 - open) * 0.2f, (1 - open) * 0.1f, (1 - open) * 0.25f);
+        var i = -(1 - open) * 90 - 90;
+        graphics.pose().mulPose(Axis.YP.rotationDegrees(i));
+        graphics.pose().mulPose(Axis.XP.rotationDegrees(180));
+        var j = clamp(frac(flip + 0.25f) * 1.6f - 0.3f, 0, 1);
+        var k = clamp(frac(flip + 0.75f) * 1.6f - 0.3f, 0, 1);
+        bookModel.setupAnim(0, j, k, open);
+        VertexConsumer vertexConsumer = graphics.bufferSource().getBuffer(bookModel.renderType(BOOK_TEXTURE));
+        bookModel.renderToBuffer(graphics.pose(), vertexConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        graphics.flush();
+        graphics.pose().popPose();
+        Lighting.setupFor3DItems();
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        var gamePartialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        super.extractRenderState(graphics, mouseX, mouseY, gamePartialTick);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
 
         if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index <= 1)
-            graphics.setTooltipForNextFrame(font, font.split(
+            graphics.renderTooltip(font, font.split(
                     hoveredSlot.index == 0
                             ? ENCHANTING_SLOT_TOOLTIP
                             : menu.canDisenchant()
@@ -224,7 +231,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
                                     : INGREDIENT_SLOT_TOOLTIP,
                     TOOLTIP_WIDTH), mouseX, mouseY);
         else
-            extractTooltip(graphics, mouseX, mouseY);
+            renderTooltip(graphics, mouseX, mouseY);
     }
 
     public void tickBook() {

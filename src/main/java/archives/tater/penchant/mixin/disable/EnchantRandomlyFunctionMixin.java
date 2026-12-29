@@ -14,10 +14,10 @@ import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 @Mixin(EnchantRandomlyFunction.class)
 public class EnchantRandomlyFunctionMixin {
     @ModifyReturnValue(
-            method = "lambda$run$1",
+            method = "run -> Ljava/util/function/Predicate;",
             at = @At("RETURN")
     )
-    private static boolean disableEnchantment(boolean original, @Local(argsOnly = true, name = "candidate") Holder<Enchantment> candidate) {
+    private static boolean disableEnchantment(boolean original, @Local(argsOnly = true) Holder<Enchantment> candidate) {
         return original && !candidate.is(PenchantEnchantmentTags.DISABLED);
     }
 }

@@ -4,7 +4,7 @@ import archives.tater.penchant.Penchant;
 import archives.tater.penchant.loot.LootModification;
 import archives.tater.penchant.registry.PenchantRegistries;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 
 import net.minecraft.core.HolderLookup;
@@ -30,7 +30,7 @@ import static net.minecraft.world.level.storage.loot.entries.LootItem.lootTableI
 import static net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly;
 
 public class LootModificationGenerator extends FabricDynamicRegistryProvider {
-    public LootModificationGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public LootModificationGenerator(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
@@ -99,7 +99,6 @@ public class LootModificationGenerator extends FabricDynamicRegistryProvider {
         addInject(entries, BuiltInLootTables.JUNGLE_TEMPLE, createBooks(registry, 4, Enchantments.INFINITY));
         addInject(entries, BuiltInLootTables.DESERT_PYRAMID, createBooks(registry, 9, Enchantments.THORNS));
         addInject(entries, BuiltInLootTables.PILLAGER_OUTPOST, createBooks(registry, 4, Enchantments.MULTISHOT));
-        addInject(entries, BuiltInLootTables.BASTION_OTHER, createBooks(registry, 7, Enchantments.LUNGE));
         addInject(entries, BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE, createBooks(registry, 11, Enchantments.DENSITY, Enchantments.BREACH));
     }
 
