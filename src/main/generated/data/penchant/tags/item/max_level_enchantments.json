@@ -6,6 +6,14 @@
     {
       "id": "enderscape:magnia_attractor",
       "required": false
+    },
+    {
+      "id": "legendarysurvivaloverhaul:canteen",
+      "required": false
+    },
+    {
+      "id": "legendarysurvivaloverhaul:large_canteen",
+      "required": false
     }
   ]
 }

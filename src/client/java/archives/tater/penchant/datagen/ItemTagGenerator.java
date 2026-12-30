@@ -27,7 +27,9 @@ public class ItemTagGenerator extends FabricTagsProvider.ItemTagsProvider {
                 .forceAddTag(ItemTags.HARNESSES)
                 .forceAddTag(ConventionalItemTags.HORSE_ARMORS)
                 .forceAddTag(ConventionalItemTags.NAUTILUS_ARMORS)
-                .addOptional(createKey("enderscape", "magnia_attractor"));
+                .addOptional(createKey("enderscape", "magnia_attractor"))
+                .addOptional(createKey("legendarysurvivaloverhaul", "canteen"))
+                .addOptional(createKey("legendarysurvivaloverhaul", "large_canteen"));
 
         builder(PenchantItemTags.PROPORTIONAL_ENCHANTMENT_PROGRESS)
                 .forceAddTag(ItemTags.ARMOR_ENCHANTABLE)
